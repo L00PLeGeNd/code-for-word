@@ -34,6 +34,9 @@ function Hide-WordChrome($wordApp) {
   try { $wordApp.ActiveWindow.View.ShowParagraphs = $false } catch {}
   try { $wordApp.ActiveWindow.View.ShowObjectAnchors = $false } catch {}
   try { $wordApp.ActiveWindow.View.ShowTextBoundaries = $false } catch {}
+  # Force paragraph marks / formatting marks off even if ShowAll lied.
+  try { $wordApp.ActiveWindow.View.ShowHiddenText = $false } catch {}
+  try { $wordApp.ActiveWindow.View.ShowHighlight = $true } catch {}
   try { $wordApp.ActiveWindow.DocumentMap = $false } catch {}
   try { $wordApp.ActiveWindow.View.Zoom.Percentage = 110 } catch {}
   try {
@@ -138,18 +141,23 @@ try {
   Hide-WordChrome $word
   [void][WinDemo]::SetForegroundWindow($hwnd)
   Start-Sleep -Milliseconds 250
-  # Only toggle ¶ if currently visible (Ctrl+Shift+8).
+  # Always send Ctrl+Shift+8 once if marks are on — Chinese Word builds sometimes
+  # leave ¶ visible even when View.ShowAll reports false.
   try {
-    if ($word.ActiveWindow.View.ShowAll) {
+    if ($word.ActiveWindow.View.ShowAll -or $word.ActiveWindow.View.ShowParagraphs) {
       [System.Windows.Forms.SendKeys]::SendWait('^+8')
-      Start-Sleep -Milliseconds 150
+      Start-Sleep -Milliseconds 200
     }
   } catch {}
+  try { $word.ActiveWindow.View.ShowAll = $false } catch {}
+  try { $word.ActiveWindow.View.ShowParagraphs = $false } catch {}
   Hide-WordChrome $word
   Start-Sleep -Milliseconds 250
   Capture-Window $hwnd (Join-Path $outDir 'word-00.png')  # empty page
 
-  # Put RTF on clipboard then paste
+  # Put RTF on clipboard then paste with Keep Source Formatting.
+  # Plain Paste() / destination-theme merge strips colors and the frame — the
+  # GIF then looks like a failed demo even though the RTF is fine.
   $rtf = [System.IO.File]::ReadAllText($rtfPath, [System.Text.Encoding]::UTF8)
   $data = New-Object System.Windows.Forms.DataObject
   $data.SetData([System.Windows.Forms.DataFormats]::Rtf, $false, $rtf)
@@ -161,17 +169,48 @@ try {
   Start-Sleep -Milliseconds 200
   Capture-Window $hwnd (Join-Path $outDir 'word-01.png')  # still empty, ready to paste
 
-  $doc.Content.Paste()
+  # Prefer PasteAndFormat(Keep Source). Fall back to PasteSpecial(RTF).
+  $wdFormatOriginalFormatting = 16
+  $wdPasteRTF = 1
+  $pasted = $false
+  try {
+    $word.Selection.HomeKey(6) | Out-Null # wdStory
+    $word.Selection.PasteAndFormat($wdFormatOriginalFormatting)
+    $pasted = $true
+  } catch {}
+  if (-not $pasted) {
+    try {
+      $word.Selection.HomeKey(6) | Out-Null
+      $missing = [Type]::Missing
+      $word.Selection.PasteSpecial(
+        [ref]$missing,
+        [ref]$false,
+        [ref]$missing,
+        [ref]$false,
+        [ref]$wdPasteRTF,
+        [ref]$missing,
+        [ref]$missing
+      )
+      $pasted = $true
+    } catch {}
+  }
+  if (-not $pasted) {
+    # Last resort: insert the RTF file so formatting is not remapped to Normal.
+    $doc.Content.InsertFile($rtfPath) | Out-Null
+  }
   Start-Sleep -Milliseconds 900
   Hide-WordChrome $word
   [void][WinDemo]::SetForegroundWindow($hwnd)
   Start-Sleep -Milliseconds 200
   try {
-    if ($word.ActiveWindow.View.ShowAll) {
+    if ($word.ActiveWindow.View.ShowAll -or $word.ActiveWindow.View.ShowParagraphs) {
       [System.Windows.Forms.SendKeys]::SendWait('^+8')
-      Start-Sleep -Milliseconds 150
+      Start-Sleep -Milliseconds 200
     }
   } catch {}
+  try { $word.ActiveWindow.View.ShowAll = $false } catch {}
+  try { $word.ActiveWindow.View.ShowParagraphs = $false } catch {}
+  Hide-WordChrome $word
   Start-Sleep -Milliseconds 350
   Capture-Window $hwnd (Join-Path $outDir 'word-02.png')  # pasted
 

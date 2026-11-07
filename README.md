@@ -35,7 +35,7 @@ Source mirror: [Gitee · loopisme/code-for-word](https://gitee.com/loopisme/code
    - **Gitee Releases (China):** https://gitee.com/loopisme/code-for-word/releases
    - GitHub Releases: https://github.com/L00PLeGeNd/code-for-word/releases/latest
 2. Install and open **Code for Word**
-3. Paste → **Copy to Word** → `Ctrl+V` in Word / WPS (prefer **Keep Source Formatting** in the paste options)
+3. Paste → **Copy to Word** → `Ctrl+V` in Word / WPS, then choose **Keep Source Formatting** (保留源格式) in the paste options — otherwise Word remaps fonts/colors and the frame looks wrong
 
 If Windows SmartScreen says the publisher is unknown, choose **More info → Run anyway** (builds are not code-signed yet).
 

@@ -35,7 +35,7 @@
    - **Gitee Releases（国内）：** https://gitee.com/loopisme/code-for-word/releases
    - GitHub Releases：https://github.com/L00PLeGeNd/code-for-word/releases/latest
 2. 安装后从开始菜单打开 **码文**
-3. 粘贴 → **复制到 Word** → 到 Word / WPS 里 `Ctrl+V`（粘贴选项尽量选 **保留源格式**）
+3. 粘贴 → **复制到 Word** → 到 Word / WPS 里 `Ctrl+V`，粘贴选项务必选 **保留源格式**（不要用「合并格式 / 只保留文本」，否则高亮和边框会被冲掉）
 
 若出现 SmartScreen「未知发布者」，点 **更多信息 → 仍要运行**（目前安装包未做代码签名）。
 
