@@ -1141,8 +1141,9 @@ function updateSourceFindMeta() {
   } else if (!n) {
     els.sourceFindMeta.textContent = t('sourceFindNone')
   } else {
+    const current = sourceFindState.index < 0 ? 1 : sourceFindState.index + 1
     els.sourceFindMeta.textContent = t('sourceFindMeta', {
-      current: sourceFindState.index + 1,
+      current,
       total: n
     })
   }
@@ -1157,8 +1158,8 @@ function refreshSourceFindMatches() {
   sourceFindState.matches = findAllMatches(els.source?.value || '', query)
   if (!sourceFindState.matches.length) {
     sourceFindState.index = -1
-  } else if (sourceFindState.index < 0 || sourceFindState.index >= sourceFindState.matches.length) {
-    sourceFindState.index = 0
+  } else if (sourceFindState.index >= sourceFindState.matches.length) {
+    sourceFindState.index = sourceFindState.matches.length - 1
   }
   updateSourceFindMeta()
 }
@@ -1183,20 +1184,20 @@ function goSourceFind(direction, opts = {}) {
 
 function bindSourceFind() {
   if (!els.sourceFind) return
+  // Typing only updates the match list; never steal focus (flashSourceRange focuses the
+  // textarea). Jump on Enter / ↑↓ so multi-character queries stay in the search box.
   els.sourceFind.addEventListener('input', () => {
+    sourceFindState.index = -1
     refreshSourceFindMatches()
-    if (sourceFindState.matches.length) {
-      sourceFindState.index = 0
-      flashSourceRange(els.source, sourceFindState.matches[0])
-      updateSourceFindMeta()
-    }
   })
   els.sourceFind.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault()
-      goSourceFind(e.shiftKey ? -1 : 1)
+      const fromStart = !e.shiftKey && sourceFindState.index < 0
+      goSourceFind(e.shiftKey ? -1 : 1, { fromStart })
     } else if (e.key === 'Escape') {
       els.sourceFind.value = ''
+      sourceFindState.index = -1
       refreshSourceFindMatches()
       els.source?.focus()
     }

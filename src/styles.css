@@ -1126,37 +1126,8 @@ textarea.is-src-flash {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.foot-star {
-  display: inline-block;
-  font-size: 11px;
-  color: #c4a35a;
-  transform-origin: center;
-  animation: star-nudge 3.6s var(--ease) infinite;
-}
-.foot-star-hint {
-  font-size: 10.5px;
-  font-weight: 500;
-  color: var(--faint);
-  letter-spacing: 0.01em;
-  opacity: 0.72;
-  animation: star-hint 3.6s var(--ease) infinite;
-}
 .foot-github:hover { color: var(--accent-deep); }
 .foot-github:hover .foot-github-label { color: var(--accent-deep); }
-.foot-github:hover .foot-star {
-  animation: none;
-  transform: scale(1.12);
-}
-.foot-github:hover .foot-star-hint { opacity: 1; color: var(--accent-deep); }
-@keyframes star-nudge {
-  0%, 70%, 100% { transform: scale(1) rotate(0deg); opacity: 0.78; }
-  78% { transform: scale(1.18) rotate(-8deg); opacity: 1; }
-  86% { transform: scale(1.05) rotate(6deg); opacity: 1; }
-}
-@keyframes star-hint {
-  0%, 70%, 100% { opacity: 0.55; }
-  80% { opacity: 0.95; }
-}
 
 @media (min-width: 1400px) {
   .titlebar, .toolbar, .statusbar { padding-inline: 22px; }
@@ -1195,7 +1166,7 @@ textarea.is-src-flash {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .desk-wash, .enter, .preview-sheet, .foot-star, .foot-star-hint { animation: none !important; }
+  .desk-wash, .enter, .preview-sheet { animation: none !important; }
   .btn { transition: none; }
   .preview-lightbox,
   .preview-lightbox::backdrop,
