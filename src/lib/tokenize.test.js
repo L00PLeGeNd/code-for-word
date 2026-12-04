@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { htmlToStyledLines, codeToStyledLines, looksLikeSql } from './tokenize.js'
+import { htmlToStyledLines, codeToStyledLines, looksLikeSql, AUTO_LANGUAGE_SUBSET } from './tokenize.js'
 import { getTheme } from '../themes.js'
 
 describe('tokenize', () => {
@@ -18,6 +18,33 @@ describe('tokenize', () => {
     expect(lines).toHaveLength(2)
     expect(lines[0][0].text).toBe('a')
     expect(lines[1][0].text).toBe('b')
+  })
+})
+
+describe('MATLAB highlight', () => {
+  it('colors a small MATLAB function keyword', () => {
+    const hljs = {
+      highlight(source, opts) {
+        expect(opts.language).toBe('matlab')
+        return {
+          value: '<span class="hljs-keyword">function</span> y = f(x)',
+          language: 'matlab'
+        }
+      },
+      highlightAuto() {
+        throw new Error('should not auto')
+      }
+    }
+    const { lines, language } = codeToStyledLines(
+      'function y = f(x)\n',
+      'matlab',
+      'vscode-light',
+      hljs
+    )
+    expect(language).toBe('matlab')
+    expect(lines[0][0]).toMatchObject({ text: 'function', color: expect.any(String) })
+    expect(AUTO_LANGUAGE_SUBSET).toContain('matlab')
+    expect(AUTO_LANGUAGE_SUBSET).toContain('r')
   })
 })
 

@@ -17,6 +17,8 @@ import sql from 'highlight.js/lib/languages/sql'
 import typescript from 'highlight.js/lib/languages/typescript'
 import xml from 'highlight.js/lib/languages/xml'
 import yaml from 'highlight.js/lib/languages/yaml'
+import matlab from 'highlight.js/lib/languages/matlab'
+import r from 'highlight.js/lib/languages/r'
 
 import {
   FONT_OPTIONS,
@@ -64,7 +66,7 @@ import { buildPaperModel, paperParasToPlainText } from './lib/paper-format.js'
 import { paperToRtf, paperToWordHtml, paperToDocxBlob } from './lib/paper-export.js'
 import { translateTexts } from './lib/translate.js'
 import { loadPrefs, savePrefs } from './prefs.js'
-import { githubHome, openExternal } from './promo.js'
+import { githubHome, preferredReleasesUrl, openExternal } from './promo.js'
 
 /** Fixed light theme; no theme picker. */
 const THEME_ID = 'vscode-light'
@@ -88,6 +90,8 @@ hljs.registerLanguage('typescript', typescript)
 hljs.registerLanguage('xml', xml)
 hljs.registerLanguage('html', xml)
 hljs.registerLanguage('yaml', yaml)
+hljs.registerLanguage('matlab', matlab)
+hljs.registerLanguage('r', r)
 
 const LANGS = [
   ['auto', 'Auto'],
@@ -101,6 +105,8 @@ const LANGS = [
   ['go', 'Go'],
   ['rust', 'Rust'],
   ['kotlin', 'Kotlin'],
+  ['matlab', 'MATLAB'],
+  ['r', 'R'],
   ['sql', 'SQL'],
   ['bash', 'Bash / Shell'],
   ['html', 'HTML / XML'],
@@ -452,7 +458,7 @@ function applyPrefs(p) {
     els.textIndentChars.value = '0'
   }
   if (els.autoTranslate) els.autoTranslate.checked = p.autoTranslate === true
-  if (p.mode) mode = p.mode === 'text' ? 'text' : 'code'
+  // Always open in Code mode; Text is opt-in for the current session only.
   if (els.forceBold) els.forceBold.checked = !!p.forceBold
   if (els.forceItalic) els.forceItalic.checked = !!p.forceItalic
   if (els.lineNumbers) els.lineNumbers.checked = p.lineNumbers !== false
@@ -468,6 +474,18 @@ function applyPrefs(p) {
 
 function openGitHubHome() {
   openExternal(githubHome())
+}
+
+function openPreferredReleases() {
+  openExternal(preferredReleasesUrl(getLocale()))
+}
+
+function syncFootLinks() {
+  const releases = document.getElementById('btnReleases')
+  if (!releases) return
+  const zh = getLocale() === 'zh'
+  releases.hidden = !zh
+  if (zh) releases.querySelector('.foot-github-label')?.replaceChildren(document.createTextNode(t('promoGitee')))
 }
 
 function refillFontSizes() {
@@ -1474,6 +1492,7 @@ function applyLocale(id) {
   refreshHost()
   renderPreview()
   syncDesktopLocale()
+  syncFootLinks()
 }
 
 /** 网页版（GitHub Pages）剪贴板质量不稳：主推「下载 DOCX」；桌面版两个都是主按钮 */
@@ -1507,8 +1526,10 @@ if (Object.keys(savedPrefs).length) {
 }
 syncFramePicker()
 syncCaptionRow()
-setMode(mode, { persist: false })
+mode = 'code'
+setMode('code', { persist: false })
 syncActionButtons()
+syncFootLinks()
 
 function onSettingChange() {
   persistPrefs()
@@ -1550,6 +1571,7 @@ els.btnCopy.addEventListener('click', copyToWord)
 els.btnDownload?.addEventListener('click', downloadDocx)
 els.brandHome?.addEventListener('click', openGitHubHome)
 els.btnGitHub?.addEventListener('click', openGitHubHome)
+document.getElementById('btnReleases')?.addEventListener('click', openPreferredReleases)
 els.previewExpand?.addEventListener('click', () => openPreviewLightbox())
 els.previewLightboxClose?.addEventListener('click', () => closePreviewLightbox())
 els.previewLightbox?.addEventListener('cancel', (e) => {

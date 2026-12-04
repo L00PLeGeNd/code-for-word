@@ -1086,6 +1086,12 @@ textarea.is-src-flash {
 }
 .status.ok { color: var(--ok); font-weight: 500; }
 .status.err { color: var(--danger); font-weight: 500; }
+.paste-hint {
+  margin: 0;
+  flex: 1 1 12rem;
+  font-size: 11.5px;
+  color: var(--muted);
+}
 .foot-links {
   margin-left: auto;
   display: flex;

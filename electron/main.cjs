@@ -128,6 +128,77 @@ function githubHome() {
   return pkg.homepage || 'https://github.com'
 }
 
+function giteeReleasesUrl() {
+  const pkg = packageInfo()
+  const owner = pkg.codepaste?.giteeOwner || 'loopisme'
+  const repo = pkg.codepaste?.giteeRepo || 'code-for-word'
+  return `https://gitee.com/${owner}/${repo}/releases`
+}
+
+function preferredReleasesUrl() {
+  return shellLocale === 'zh' ? giteeReleasesUrl() : `${githubHome()}/releases`
+}
+
+function normalizeTag(tag) {
+  return String(tag || '')
+    .trim()
+    .replace(/^v/i, '')
+}
+
+async function fetchLatestReleaseTag() {
+  const pkg = packageInfo()
+  const owner = pkg.codepaste?.githubOwner || 'L00PLeGeNd'
+  const repo = pkg.codepaste?.githubRepo || 'code-for-word'
+  const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/releases/latest`, {
+    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'code-for-word' }
+  })
+  if (!res.ok) throw new Error(`release lookup ${res.status}`)
+  const body = await res.json()
+  return normalizeTag(body.tag_name || body.name)
+}
+
+async function checkForUpdates() {
+  const s = tShell()
+  const pkg = packageInfo()
+  const current = normalizeTag(pkg.version || app.getVersion())
+  try {
+    const latest = await fetchLatestReleaseTag()
+    if (!latest || latest === current) {
+      dialog.showMessageBox({
+        type: 'info',
+        title: s.checkUpdates,
+        message: `${s.version} ${current}`,
+        detail: preferredReleasesUrl(),
+        buttons: [s.aboutOk],
+        defaultId: 0,
+        noLink: true
+      })
+      return
+    }
+    const { response } = await dialog.showMessageBox({
+      type: 'info',
+      title: s.updateAvailableTitle,
+      message: s.updateAvailableMessage.replace('{tag}', latest).replace('{current}', current),
+      buttons: [s.updateOpen, s.updateLater],
+      defaultId: 0,
+      cancelId: 1,
+      noLink: true
+    })
+    if (response === 0) shell.openExternal(preferredReleasesUrl())
+  } catch {
+    const { response } = await dialog.showMessageBox({
+      type: 'warning',
+      title: s.updateFailTitle,
+      message: s.updateFailMessage,
+      buttons: [s.updateOpen, s.updateLater],
+      defaultId: 0,
+      cancelId: 1,
+      noLink: true
+    })
+    if (response === 0) shell.openExternal(preferredReleasesUrl())
+  }
+}
+
 function iconPath(name) {
   const candidates = [
     path.join(rootDir(), 'resources', name),
@@ -333,7 +404,13 @@ function buildAppMenu() {
         },
         {
           label: s.downloadSetup,
-          click: () => shell.openExternal(`${githubHome()}/releases`)
+          click: () => shell.openExternal(preferredReleasesUrl())
+        },
+        {
+          label: s.checkUpdates,
+          click: () => {
+            checkForUpdates().catch(() => {})
+          }
         },
         {
           label: 'GitHub',

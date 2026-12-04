@@ -1,6 +1,6 @@
 {
   "name": "codepaste",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "private": false,
   "description": "Code for Word / 码文 — paste highlighted code into Word, or set prose as a thesis. Opens in code mode.",
   "type": "module",
@@ -67,7 +67,9 @@
   },
   "codepaste": {
     "githubOwner": "L00PLeGeNd",
-    "githubRepo": "code-for-word"
+    "githubRepo": "code-for-word",
+    "giteeOwner": "loopisme",
+    "giteeRepo": "code-for-word"
   },
   "build": {
     "appId": "com.codepaste.app",

@@ -112,6 +112,8 @@ export const AUTO_LANGUAGE_SUBSET = [
   'go',
   'rust',
   'kotlin',
+  'matlab',
+  'r',
   'sql',
   'bash',
   'xml',

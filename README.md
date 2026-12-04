@@ -14,7 +14,7 @@
   <img src="docs/demo.gif" alt="Code for Word demo" width="100%" />
 </p>
 
-**Paste highlighted code into Word** — colors, frame, margins, and optional caption rows stay put. That is the main job. An optional **text mode** can set prose like a thesis; the app always opens in code mode.
+**Paste highlighted code into Word** — colors, frame, margins, and optional caption rows stay put. That is the main job. An optional **text mode** can set prose like a thesis; every launch opens in **code mode** (Text is session-only). After Copy, pick **Keep Source Formatting** in Word / WPS.
 
 If this saves you a thesis night, [★ Star the repo](https://github.com/L00PLeGeNd/code-for-word) and tell a classmate who still screenshots code into Word.
 
